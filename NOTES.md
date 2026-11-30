@@ -187,7 +187,7 @@
 - [x] 本地 HTTP 端到端：`POST 127.0.0.1:8787/api/twin` → **200**，`Access-Control-Allow-Origin` 正确回显线上域名，`/healthz` 返回 `{"ok":true,"model":"deepseek-chat"}`。
 - **调参记录（报告里要照实写，别当成「一开始就满分」）**：① 看到回答后补了一条「分享区只有音乐/绘画/工具三节」的资料（模型原来答不出「分享区放什么」）；② `mustAny` 按真实说法放宽过两处（`–` vs `-`、`不太想说`）；③ `unknown` 类改用「不确定/答不了」通用词表判定，编造仍由 `mustNot` 单独拦；④ 原 U2「高考多少分」改判为**边界题 B10**（预检拒答），因为同一道题模型三次给出三种拒答措辞、判定太脆 —— 不公布分数本该和学号同等处理。
 - [x] **已重新部署阿里云 FC**（2026-11-30 17:05，上传 `outputs/twin-server-fc.zip`，勾「选中后直接部署」）。线上复验 4 道旧错题全对：项目区「三张卡」、国画「花鸟/纸本设色/两幅画名」、「《大吉图》横幅 + 《柳岸归帆》竖幅」、模型「DeepSeek deepseek-chat + FC 杭州」；耗时 639–1257 ms。证据存 `.deepworks/tmp/online-verify.txt`。
-- 经验：FC 里环境变量只需 `TWIN_API_KEY` + `ALLOWED_ORIGIN` 两条，`TWIN_MODEL` 有代码默认值；Web 函数界面不一定显示「监听端口」，`/healthz` 通就等于端口对，别纠结。
+- 2026-11-30：报告 2.5 节补了「线上复验 4 题」小表（963/820/1103/963 ms）+ 边界 70 ms 预检；PDF 最终 5 页 outputs/Zihan Xu_Personal Homepage Final Version.pdf。DeepSeek key 已在控制台轮换，FC 变量同步更新，线上 healthz 与提问复测均正常。
 - [ ] 报告待补：期中版本对应 V2 还是 V3（决定「网页改动」一节的对比起点）。
 
 **每次改主页后的固定动作（重要约定）**

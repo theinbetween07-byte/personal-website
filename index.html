@@ -728,7 +728,8 @@
       position: relative;
       display: grid;
       place-items: center;
-      aspect-ratio: 3 / 4;
+      /* 默认 3:4 是「还没挂画」时的留白版式；有图时 --ar 由原图长宽比覆盖 */
+      aspect-ratio: var(--ar, 3 / 4);
       overflow: hidden;
       border-radius: 4px;
       background:
@@ -752,6 +753,9 @@
        所以画心不会被竖框裁掉。没有 --ar 时退回 16:9。
        注意：grid 的子项是 figure.art，不是画框本身，跨列要加在图外面那层。 */
     .art.is-wide { grid-column: 1 / -1; }
+    /* 竖幅落单时（奇数张）居中站一行，别让它孤零零贴左边 */
+    .art.is-solo { grid-column: 1 / -1; justify-self: center; width: min(52%, 300px); }
+    /* 横幅图没加载出来时，别退回 3:4 竖框 */
     .art-frame.is-wide { aspect-ratio: var(--ar, 16 / 9); }
     .art-seal {
       /* 落款印的位置：右下角，像画完在角落按下去的那一枚 */
@@ -1015,6 +1019,8 @@
 
       /* 分享：绘画展在窄屏单列排，画框别挤成两条细缝 */
       .art-grid { grid-template-columns: 1fr; }
+      /* 窄屏没有「落单」这回事了，竖幅也给满宽，别缩成小邮票 */
+      .art.is-solo { width: 100%; }
 
       /* 首屏印章在窄屏会和标题抢地方，直接收起 —— 手机端优先保证标题完整 */
       .hero-seal { display: none; }
@@ -2019,8 +2025,9 @@
        不写「待补充」，空着也像一面还没挂画的展墙。
        ===================================================================== */
     const ARTWORKS = [
-      // wide: true = 横幅（手卷式），占满一行，比例按原图算，不裁画心
-      { src: 'assets/art/art-1.jpg', title: '大吉图', note: '纸本设色 · 己亥秋', wide: true }
+      // wide: true = 横幅（手卷式），占满一行；比例一律按原图算，不裁画心
+      { src: 'assets/art/art-1.jpg', title: '大吉图', note: '纸本设色 · 己亥秋', wide: true },
+      { src: 'assets/art/art-2.jpg', title: '柳岸归帆', note: '纸本设色' }
     ];
 
     function renderArt() {
@@ -2045,17 +2052,15 @@
         img.alt = item.title;
         img.loading = 'lazy';
         img.addEventListener('error', () => img.remove()); // 图没到就撤掉，别留破图标
-        // 横幅作品：按图片自己的长宽比撑开画框，免得被裁掉两边
-        if (item.wide) {
-          img.addEventListener('load', () => {
-            if (!img.naturalWidth || !img.naturalHeight) return;
-            frame.style.setProperty('--ar', img.naturalWidth + ' / ' + img.naturalHeight);
-            // 图加载完画框才会变成横幅，之前量好的偏移已经过期 → 重算一次
-            if (lastJump && document.getElementById('shareModal').classList.contains('is-open')) {
-              revealShareSection(lastJump);
-            }
-          });
-        }
+        // 每张画都按自己的长宽比撑开画框（横的横、竖的竖），不裁画心
+        img.addEventListener('load', () => {
+          if (!img.naturalWidth || !img.naturalHeight) return;
+          frame.style.setProperty('--ar', img.naturalWidth + ' / ' + img.naturalHeight);
+          // 图到了画框高度才会定下来，之前量好的偏移已过期 → 重算一次
+          if (lastJump && document.getElementById('shareModal').classList.contains('is-open')) {
+            revealShareSection(lastJump);
+          }
+        });
         frame.appendChild(img);
 
         const cap = document.createElement('figcaption');
@@ -2069,6 +2074,10 @@
         fig.append(frame, cap);
         grid.appendChild(fig);
       });
+
+      // 两列格里，竖幅若是奇数张，最后一张会孤零零靠左 → 让它居中占一行
+      const normals = grid.querySelectorAll('.art:not(.is-wide)');
+      if (normals.length % 2 === 1) normals[normals.length - 1].classList.add('is-solo');
     }
 
     renderArt();
@@ -2088,7 +2097,7 @@
       {
         ver: 'V4.2', date: '2026-11-05',
         title: '把「少」补上：项目区、国画、绘画展和真能点的目录',
-        gain: '上一版为了「不像半成品」删掉了一堆占位，结果被评价<strong>「模块齐全，但内容偏薄、设计元素少」</strong> —— 这一版专门补「少」。① 新增<strong>项目作品区</strong>：不写「即将上线」，只放三件真在跑的东西（这个主页、数字分身、反馈系统），每件带技术标签和能点开的入口。② 兴趣爱好从两张一句话卡扩成<strong>三张带图标的卡</strong>，并加上国画；图标是自绘 SVG 线稿，不引图标库，也没有版权问题。③ 分享弹窗补上<strong>绘画展</strong>（宣纸画框 + 朱印，第一幅《大吉图》已经挂上 —— 它是横幅，就让画框按画自己的比例撑开，不为了「统一竖框」去裁画心）和<strong>做这个网站用的工具</strong>（四个真在用、能点去官网的工具）。④ 顺手修掉一个<strong>信任问题</strong>：入口卡写着书 / 影视 / 播客，点进去却只有音乐，有人以为坏了；现在标签只剩<strong>弹窗里真有的三样</strong>，点标签还能直接跳到对应那一节。⑤ 设计上加了<strong>朱印、英文副标、标题渐隐细线、卡片悬停</strong>，没加装饰图，靠排版分层。'
+        gain: '上一版为了「不像半成品」删掉了一堆占位，结果被评价<strong>「模块齐全，但内容偏薄、设计元素少」</strong> —— 这一版专门补「少」。① 新增<strong>项目作品区</strong>：不写「即将上线」，只放三件真在跑的东西（这个主页、数字分身、反馈系统），每件带技术标签和能点开的入口。② 兴趣爱好从两张一句话卡扩成<strong>三张带图标的卡</strong>，并加上国画；图标是自绘 SVG 线稿，不引图标库，也没有版权问题。③ 分享弹窗补上<strong>绘画展</strong>（宣纸画框 + 朱印，横幅《大吉图》、竖幅《柳岸归帆》都挂上了 —— 画框按每张画自己的比例撑开，竖幅落单就居中，不为了「统一竖框」去裁画心）和<strong>做这个网站用的工具</strong>（四个真在用、能点去官网的工具）。④ 顺手修掉一个<strong>信任问题</strong>：入口卡写着书 / 影视 / 播客，点进去却只有音乐，有人以为坏了；现在标签只剩<strong>弹窗里真有的三样</strong>，点标签还能直接跳到对应那一节。⑤ 设计上加了<strong>朱印、英文副标、标题渐隐细线、卡片悬停</strong>，没加装饰图，靠排版分层。'
       },
       {
         ver: 'V4.1', date: '2026-11-03',

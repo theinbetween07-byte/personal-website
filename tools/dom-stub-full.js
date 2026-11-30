@@ -32,6 +32,8 @@ function makeEl(tag) {
     pause() { this.paused = true; },
     focus() { document.activeElement = this; },
     querySelector() { return makeEl(); },
+    // 与 document 保持一致：元素级 querySelectorAll 也返回空（需要真实匹配的用 document）
+    querySelectorAll() { return []; },
   };
   __all.push(el);
   return el;

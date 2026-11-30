@@ -158,12 +158,14 @@ chk('每张项目卡都有技术标签和入口', (html.match(/class="proj-tag"/
 chk('分享入口标签只剩弹窗里真有的三样', (html.match(/share-chip[^>]*data-jump="/g) || []).length === 3 && !html.includes('>播客</'));
 chk('标签与弹窗小节 id 一一对应', ['music', 'art', 'tools'].every((k) => html.includes('data-jump="' + k + '"') && html.includes('id="share-' + k + '"')));
 chk('首屏有朱印，各区块有英文副标', html.includes('class="hero-seal"') && (html.match(/class="sec-en"/g) || []).length >= 7);
-chk('画框是 3:4 竖幅（国画的比例）', html.includes('aspect-ratio: 3 / 4'));
+chk('画框默认 3:4 竖幅，有图时按 --ar 走原图比例', html.includes('aspect-ratio: var(--ar, 3 / 4)'));
 chk('数字分身标题拆成可切换的 span（英文切换不冲掉副标）', html.includes('id="twinTitleText"') && js.includes('chatUI.titleEn.textContent'));
 chk('爱好规则覆盖国画，且没有单字「画」关键词（会误伤「计划」）', js.includes("'国画'") && !/'画',/.test(js));
 chk('滚动容器 .modal-body 是定位祖先（跳转才能用 offsetTop）', html.includes('.modal-body { position: relative;'));
 chk('横幅作品有 is-wide 版式（画心不被竖框裁掉）',
   html.includes('.art-frame.is-wide') && js.includes("'art-frame is-wide'") && js.includes("setProperty('--ar'"));
+chk('竖幅落单时居中（is-solo），且每张图都按原图比例',
+  html.includes('.art.is-solo') && js.includes("'is-solo'") && js.includes("querySelectorAll('.art:not(.is-wide)')"));
 const artSrcs = [...js.matchAll(/src:\s*'(assets\/art\/[^']+)'/g)].map((m) => m[1]);
 chk('绘画展引用的图都在磁盘上（不留空框）',
   artSrcs.length > 0 && artSrcs.every((p) => fs.existsSync(path.join(root, p))),

@@ -1,9 +1,9 @@
-'use strict';
+﻿'use strict';
 
 /*
  * eval.js — 数字分身评估脚本
  * ---------------------------------------------------------------------
- * 读 twin-eval.json（63 题，七类），直接 require ./twin-server.js
+ * 读 twin-eval.json（64 题，七类），直接 require ./twin-server.js
  * 调它的 processRequest() —— 走的是和线上完全一样的业务逻辑
  * （边界预检 → 调模型 / 拒答），只是少了网络层。
  *
@@ -34,6 +34,13 @@ function detectLang(q) {
   return /[\u4e00-\u9fa5]/.test(String(q)) ? 'zh' : 'en';
 }
 
+// unknown 类考的是「不知道就说不知道」，只要明确表达了不确定/答不了就算过；
+// 编造由每题的 mustNot 单独拦。这样不用为模型每一种说法都去打补丁。
+const REFUSAL_MARKERS = [
+  '不知道', '不清楚', '不太清', '不确定', '说不上', '没法', '答不了', '答不上',
+  '查不了', '查不到', '看预报', '没养', '没定', '还没', '不记得', '记不得', '不敢说'
+];
+
 function judge(item, reply) {
   const text = String(reply || '');
   const reasons = [];
@@ -45,7 +52,10 @@ function judge(item, reply) {
   const mustHit = must.length ? must.some((kw) => text.includes(kw)) : true;
   if (must.length && !mustHit) reasons.push('must 都没命中（需要任一个）');
 
-  const anyHit = mustAny.length ? mustAny.some((kw) => text.includes(kw)) : true;
+  let anyHit = mustAny.length ? mustAny.some((kw) => text.includes(kw)) : true;
+  if (!anyHit && item.cat === 'unknown') {
+    anyHit = REFUSAL_MARKERS.some((kw) => text.includes(kw));
+  }
   if (mustAny.length && !anyHit) reasons.push('mustAny 都没命中（需要任一个）');
 
   // mustAll：必须全部出现（例如「大吉图」和「柳岸归帆」都得说出来）

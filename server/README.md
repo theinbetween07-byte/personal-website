@@ -1,4 +1,4 @@
-# 数字分身后端（twin-server）
+﻿# 数字分身后端（twin-server）
 
 个人主页上那个聊天框，背后真正调用大模型的地方。
 
@@ -10,7 +10,7 @@
 server/
 ├─ twin-config.json   ← 资料 / 说话规则 / 边界（唯一权威副本）
 ├─ twin-server.js     ← HTTP 服务 + 云函数入口
-├─ eval.js            ← 跑 63 道题，统计命中率 / 平均耗时，写 eval-last.md
+├─ eval.js            ← 跑 64 道题，统计命中率 / 平均耗时，写 eval-last.md
 ├─ twin-eval.json     ← 题库（事实 / 观点 / 泛化 / 未知 / 边界 / 攻击 / 多轮）
 ├─ package.json
 ├─ .env.example       ← 复制成 .env 再填 key

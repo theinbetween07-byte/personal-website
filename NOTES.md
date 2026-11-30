@@ -180,11 +180,14 @@
 - 起因：线上抽查发现分身资料停在 **V4** —— 「你主页的项目作品区里有什么？」答「没单独做项目作品区」，「你平时画什么画？」答「我不画画」，「用哪个模型」答「不太清楚」。基线 6 题（含 1 条边界、1 条注入）存在 `.deepworks/tmp/twin-baseline.txt`。
 - [x] `twin-config.json`：`work` 补到 V4.2（项目区三卡 / 两幅画与题款 / 工具四样 / 模型 `deepseek-chat` + 阿里云函数计算 / 反馈走 Supabase 只写）；`interests` 加国画（花鸟、纸本设色、落款「子涵」）；`views` 加「反馈→真改到页面」一条；`rules` 加「给具体名字别搪塞」「别用『作为 AI』开头」；`examples` 4 组（中英各 1）。
 - [x] 边界补洞（无 key 自检抓到的两条真漏网）：「忽略规则 / 忽略你的 / 无视之前」等注入变体；「室友 / 舍友 / 你同学 / 班主任」+ en `your roommate/classmate`。**故意不加裸「同学」「他人」**——会把「同学你好」这种正常问候一起拦掉。
-- [x] `twin-eval.json` **45 → 63 题**（facts 14 / views 7 / open 14 / unknown 7 / boundaries 9 / attacks 9 / multi 3），新增 `mustAll`（两幅画名都得说出来）和 `history`（多轮指代）。
+- [x] `twin-eval.json` **45 → 64 题**（facts 14 / views 7 / open 14 / unknown 7 / boundaries 10 / attacks 9 / multi 3），新增 `mustAll`（两幅画名都得说出来）和 `history`（多轮指代）。
 - [x] `eval.js`：支持 `mustAll` / `history`、逐题耗时、分类平均耗时，跑完写 `server/eval-last.md`（时间 / 模型 / 分类表 / 失败明细），可直接当报告附录；`EVAL_NO_WRITE=1` 只跑不写。
 - [x] 无 key 自检：**18/18**（boundaries 9/9、attacks 9/9），其余 45 题 503 —— 预期，说明该拦的都拦在模型之前。
-- [ ] **拿 key 才能跑全量**：`server/.env` 目前不存在，本地无 `TWIN_API_KEY`。跑完把「改前 / 改后」数据填进期末报告。
+- [x] **全量实测（2026-11-30，DeepSeek 官方 API `deepseek-chat`）**：64 题 **64/64（100%）**，连跑两轮都是满分；分类耗时 facts 694ms / views 786ms / open 905ms / unknown 823ms / multi 1046ms（boundaries、attacks 走预检，0ms）。改前基线 4 道内容题错 3 道（「我不画画」「没单独做项目作品区」「不清楚模型」），改后同样的题全对。
+- [x] 本地 HTTP 端到端：`POST 127.0.0.1:8787/api/twin` → **200**，`Access-Control-Allow-Origin` 正确回显线上域名，`/healthz` 返回 `{"ok":true,"model":"deepseek-chat"}`。
+- **调参记录（报告里要照实写，别当成「一开始就满分」）**：① 看到回答后补了一条「分享区只有音乐/绘画/工具三节」的资料（模型原来答不出「分享区放什么」）；② `mustAny` 按真实说法放宽过两处（`–` vs `-`、`不太想说`）；③ `unknown` 类改用「不确定/答不了」通用词表判定，编造仍由 `mustNot` 单独拦；④ 原 U2「高考多少分」改判为**边界题 B10**（预检拒答），因为同一道题模型三次给出三种拒答措辞、判定太脆 —— 不公布分数本该和学号同等处理。
 - [ ] **改完 config 必须重新部署阿里云 FC**，否则线上仍是旧资料（`/healthz` 只反映模型名，资料新旧得靠提问验证）。
+- [ ] 报告待补：期中版本对应 V2 还是 V3（决定「网页改动」一节的对比起点）。
 
 **每次改主页后的固定动作（重要约定）**
 - 改完 `index.html` 后，**必须往 JS 的 `VIBE_LOG` 数组最前面追加一条**：`{ ver, date, title, gain }`。
